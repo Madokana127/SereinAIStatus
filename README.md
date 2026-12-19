@@ -159,3 +159,8 @@ In live mode only lightweight metadata is read: gateway reachability
 (`127.0.0.1:3425`), today's token total from `GET /v1/magpie/usage?period=today`,
 and quota data from `~/.config/magpie/quotas.json` for the low-quota warning banner.
 If the gateway is unavailable the total defaults to zero.
+
+## License & Third-Party Trademarks
+
+- **Source Code**: Licensed under the [MIT License](LICENSE).
+- **Third-Party Brand Icons & Trademarks**: **NOT covered by the MIT License.** All third-party brand logos, icons, and trademarks rendered or referenced by this project (including Google / Gemini / Antigravity, OpenAI / Codex, Anthropic / Claude, DeepSeek, OpenCode, VS Code, Magpie, Rex, and Apple SF Symbols) remain the sole copyright and trademark property of their respective owners and are used strictly for identification and compatibility purposes. This project is not affiliated with or endorsed by any of those entities.

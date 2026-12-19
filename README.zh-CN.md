@@ -151,3 +151,8 @@ Magpie 是可选且被动的 —— 无需在 SereinAIStatus 内做任何配置�
 网关可达性（`127.0.0.1:3425`）、来自 `GET /v1/magpie/usage?period=today` 的今日 token 总数，
 以及来自 `~/.config/magpie/quotas.json` 的配额数据（用于低配额告警横幅）。
 若网关不可用，token 总数默认为零。
+
+## 开源协议与第三方图标版权声明
+
+- **项目源码**：采用 [MIT License](LICENSE) 开源。
+- **第三方品牌图标与商标**：**不受 MIT 协议约束与授权。** 本项目中展示或引用的各第三方品牌标识、矢量图标及商标（包括但不限于 Google / Gemini / Antigravity、OpenAI / Codex、Anthropic / Claude、DeepSeek、OpenCode、VS Code、Magpie、Rex 及 Apple SF Symbols）均归其各自版权方与商标所有者独有，仅用于状态识别与兼容展示，不代表本项目与上述任何机构存在官方关联或背书。
