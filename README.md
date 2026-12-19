@@ -13,6 +13,12 @@ Idle and offline agents are omitted; when nothing is running the console shows a
 sparkles empty state and the ring shows the same symbol. There is no Notch HUD and
 no third-party dependencies — only Foundation, AppKit, SwiftUI, Network and UserNotifications.
 
+## Preview
+
+![SereinAIStatus Menu Bar Ring States](docs/images/menubar-states.png)
+
+![SereinAIStatus Floating Liquid Glass Console](docs/images/console-preview.png)
+
 ## Clone
 
 The agent reporter lives in the `Plugins/serein-ai-status` submodule:

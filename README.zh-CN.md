@@ -13,6 +13,12 @@ SereinAIStatus 采用**纯 Hook 驱动**架构：各个代理主动将它们自�
 环形指示器也显示同一符号。项目不包含 Notch HUD，也没有任何第三方依赖 —— 仅使用
 Foundation、AppKit、SwiftUI、Network 和 UserNotifications。
 
+## 效果预览
+
+![SereinAIStatus 菜单栏圆环状态](docs/images/menubar-states.png)
+
+![SereinAIStatus 悬浮液态玻璃控制台](docs/images/console-preview.png)
+
 ## 克隆仓库
 
 代理上报器位于 `Plugins/serein-ai-status` 子模块中：
