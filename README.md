@@ -162,5 +162,5 @@ If the gateway is unavailable the total defaults to zero.
 
 ## License & Third-Party Trademarks
 
-- **Source Code**: Licensed under the [MIT License](LICENSE).
-- **Third-Party Brand Icons & Trademarks**: **NOT covered by the MIT License.** All third-party brand logos, icons, and trademarks rendered or referenced by this project (including Google / Gemini / Antigravity, OpenAI / Codex, Anthropic / Claude, DeepSeek, OpenCode, VS Code, Magpie, Rex, and Apple SF Symbols) remain the sole copyright and trademark property of their respective owners and are used strictly for identification and compatibility purposes. This project is not affiliated with or endorsed by any of those entities.
+- **Source Code**: Licensed under the **GNU Affero General Public License v3.0 or later (`AGPL-3.0-or-later`)** — see [LICENSE](LICENSE).
+- **Third-Party Brand Icons & Trademarks**: **Explicitly excluded from AGPL-3.0-or-later.** All third-party brand logos, icons, and trademarks rendered or referenced by this project (including Google / Gemini / Antigravity, OpenAI / Codex, Anthropic / Claude, DeepSeek, OpenCode, VS Code, Magpie, Rex, and Apple SF Symbols) already have their own copyright and trademark ownership, remain the sole property of their respective owners, and are used strictly for identification and compatibility purposes. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). This project is not affiliated with or endorsed by any of those entities.

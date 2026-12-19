@@ -154,5 +154,5 @@ Magpie 是可选且被动的 —— 无需在 SereinAIStatus 内做任何配置�
 
 ## 开源协议与第三方图标版权声明
 
-- **项目源码**：采用 [MIT License](LICENSE) 开源。
-- **第三方品牌图标与商标**：**不受 MIT 协议约束与授权。** 本项目中展示或引用的各第三方品牌标识、矢量图标及商标（包括但不限于 Google / Gemini / Antigravity、OpenAI / Codex、Anthropic / Claude、DeepSeek、OpenCode、VS Code、Magpie、Rex 及 Apple SF Symbols）均归其各自版权方与商标所有者独有，仅用于状态识别与兼容展示，不代表本项目与上述任何机构存在官方关联或背书。
+- **项目源码**：采用 **GNU Affero General Public License v3.0 or later（`AGPL-3.0-or-later`）** 开源，详见 [LICENSE](LICENSE)。
+- **第三方品牌图标与商标**：**明确不受 AGPL-3.0-or-later 协议涵盖与授权。** 本项目中展示或引用的各第三方品牌标识、矢量图标及商标（包括但不限于 Google / Gemini / Antigravity、OpenAI / Codex、Anthropic / Claude、DeepSeek、OpenCode、VS Code、Magpie、Rex 及 Apple SF Symbols）均已有各自明确的版权与商标归属，仍归其各自权利方独有，仅用于状态识别与兼容展示，不代表本项目与上述任何机构存在官方关联或背书。详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
