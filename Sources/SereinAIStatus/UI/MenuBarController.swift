@@ -8,6 +8,7 @@
 
 import AppKit
 import Combine
+import QuartzCore
 import SwiftUI
 
 // MARK: - Menu bar status text helpers
@@ -57,6 +58,20 @@ private final class ConsoleHostingView: NSHostingView<DashboardView> {
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 }
 
+struct ConsoleReopenGuard {
+    private var lastExternalDismissAt: Date?
+
+    mutating func recordDismissal(at time: Date = Date()) {
+        lastExternalDismissAt = time
+    }
+
+    mutating func consumeClick(at time: Date = Date()) -> Bool {
+        guard let dismissedAt = lastExternalDismissAt else { return false }
+        lastExternalDismissAt = nil
+        return (0..<0.25).contains(time.timeIntervalSince(dismissedAt))
+    }
+}
+
 // MARK: - MenuBarController
 
 @MainActor
@@ -66,7 +81,6 @@ public final class MenuBarController: NSObject {
     private let appState: AppState
     private let statusItem: NSStatusItem
     private let panel: ConsolePanel
-    private let presentation = ConsolePresentationModel()
 
     private var cancellables = Set<AnyCancellable>()
     private var globalMouseMonitor: Any?
@@ -78,6 +92,7 @@ public final class MenuBarController: NSObject {
     private var isConfigured = false
     private var transitionGeneration = 0
     private var isConsoleVisible = false
+    private var reopenGuard = ConsoleReopenGuard()
     private var contentHeight: CGFloat = 0
     private var currentFrame: NSRect = .zero
 
@@ -125,7 +140,7 @@ public final class MenuBarController: NSObject {
         panel.isExcludedFromWindowsMenu = true
         panel.appearance = nil
 
-        let root = DashboardView(appState: appState, presentation: presentation) { [weak self] height in
+        let root = DashboardView(appState: appState) { [weak self] height in
             self?.handleContentHeight(height)
         }
         let view = ConsoleHostingView(rootView: root)
@@ -151,7 +166,7 @@ public final class MenuBarController: NSObject {
         button.toolTip = MenuBarStatusText.tooltip(for: appState)
         button.target = self
         button.action = #selector(handleStatusItemClick(_:))
-        button.sendAction(on: [.leftMouseUp, .rightMouseUp])
+        button.sendAction(on: [.leftMouseDown, .rightMouseDown])
 
         isConfigured = true
         refreshChrome()
@@ -173,7 +188,7 @@ public final class MenuBarController: NSObject {
             queue: .main
         ) { [weak self] _ in
             Task { @MainActor [weak self] in
-                self?.closePopover()
+                self?.closePopover(external: true)
             }
         }
     }
@@ -213,14 +228,13 @@ public final class MenuBarController: NSObject {
 
     @objc private func handleStatusItemClick(_ sender: Any?) {
         let event = NSApp.currentEvent
-        let isSecondaryClick = event?.type == .rightMouseUp
-            || event?.type == .rightMouseDown
+        let isSecondaryClick = event?.type == .rightMouseDown
             || event?.modifierFlags.contains(.control) == true
 
         if isSecondaryClick {
             closePopover()
             showContextMenu()
-        } else {
+        } else if isConsoleVisible || !reopenGuard.consumeClick() {
             togglePopover()
         }
     }
@@ -251,24 +265,26 @@ public final class MenuBarController: NSObject {
         ) else { return }
 
         transitionGeneration += 1
-        let generation = transitionGeneration
-        presentation.isPresented = false
-        presentation.presentationID += 1
         isConsoleVisible = true
+        reopenGuard = ConsoleReopenGuard()
         currentFrame = target
-        panel.alphaValue = 1
-        panel.setFrame(target, display: true)
+        let startFrame = target.offsetBy(dx: 0, dy: 12)
+        panel.ignoresMouseEvents = false
+        panel.alphaValue = 0
+        panel.setFrame(startFrame, display: true)
         panel.orderFrontRegardless()
         NSApp.activate(ignoringOtherApps: true)
         panel.makeKey()
 
         if NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
-            presentation.isPresented = true
+            panel.setFrame(target, display: true)
+            panel.alphaValue = 1
         } else {
-            panel.displayIfNeeded()
-            DispatchQueue.main.async { [weak self] in
-                guard let self, self.transitionGeneration == generation, self.isConsoleVisible else { return }
-                self.presentation.isPresented = true
+            NSAnimationContext.runAnimationGroup { context in
+                context.duration = 0.22
+                context.timingFunction = CAMediaTimingFunction(controlPoints: 0.16, 1, 0.3, 1)
+                panel.animator().alphaValue = 1
+                panel.animator().setFrame(target, display: true)
             }
         }
 
@@ -277,21 +293,35 @@ public final class MenuBarController: NSObject {
     }
 
     public func closePopover() {
+        closePopover(external: false)
+    }
+
+    private func closePopover(external: Bool) {
         removeMonitors()
         guard isConsoleVisible else { return }
         transitionGeneration += 1
         let generation = transitionGeneration
         isConsoleVisible = false
-        presentation.isPresented = false
+        if external { reopenGuard.recordDismissal() }
+        panel.ignoresMouseEvents = true
 
         if NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
             panel.orderOut(nil)
             return
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.24) { [weak self] in
-            guard let self, self.transitionGeneration == generation, !self.isConsoleVisible else { return }
-            self.panel.orderOut(nil)
-        }
+        let endFrame = currentFrame.offsetBy(dx: 0, dy: 12)
+        NSAnimationContext.runAnimationGroup({ context in
+            context.duration = 0.18
+            context.timingFunction = CAMediaTimingFunction(controlPoints: 0.4, 0, 0.2, 1)
+            panel.animator().alphaValue = 0
+            panel.animator().setFrame(endFrame, display: true)
+        }, completionHandler: { [weak self] in
+            Task { @MainActor [weak self] in
+                guard let self, self.transitionGeneration == generation, !self.isConsoleVisible else { return }
+                self.panel.orderOut(nil)
+                self.panel.alphaValue = 1
+            }
+        })
     }
 
     // MARK: Dynamic height & positioning
@@ -348,13 +378,20 @@ public final class MenuBarController: NSObject {
 
     // MARK: Dismiss monitors
 
+    private func isPointInsideStatusItem(_ screenPoint: NSPoint) -> Bool {
+        guard let button = statusItem.button, let window = button.window else { return false }
+        let frame = window.convertToScreen(button.convert(button.bounds, to: nil))
+        return frame.insetBy(dx: -2, dy: -2).contains(screenPoint)
+    }
+
     private func installMonitors() {
         if globalMouseMonitor == nil {
             globalMouseMonitor = NSEvent.addGlobalMonitorForEvents(
                 matching: [.leftMouseDown, .rightMouseDown]
             ) { [weak self] _ in
-                Task { @MainActor [weak self] in
-                    self?.closePopover()
+                MainActor.assumeIsolated {
+                    guard let self, !self.isPointInsideStatusItem(NSEvent.mouseLocation) else { return }
+                    self.closePopover(external: true)
                 }
             }
         }
@@ -367,10 +404,11 @@ public final class MenuBarController: NSObject {
                     guard let self else { return false }
                     let window = event.window
                     return window !== self.panel && window !== self.statusItem.button?.window
+                        && !self.isPointInsideStatusItem(NSEvent.mouseLocation)
                 }
                 if shouldClose {
                     Task { @MainActor [weak self] in
-                        self?.closePopover()
+                        self?.closePopover(external: true)
                     }
                 }
                 return event

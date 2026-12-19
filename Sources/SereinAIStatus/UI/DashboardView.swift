@@ -8,7 +8,6 @@
 //
 
 import AppKit
-import Combine
 import SwiftUI
 
 // MARK: - Console mode
@@ -43,32 +42,6 @@ private struct ConsoleHeightReporter: View, Animatable {
 // MARK: - DashboardView
 
 @MainActor
-final class ConsolePresentationModel: ObservableObject {
-    @Published var isPresented = false
-    @Published var presentationID = 0
-}
-
-private struct ConsoleReveal: ViewModifier {
-    let isPresented: Bool
-    let index: Int
-    let maxIndex: Int
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    func body(content: Content) -> some View {
-        let hidden = !isPresented && !reduceMotion
-        let retractStep = min(0.02, 0.06 / Double(max(1, maxIndex)))
-        let animation = isPresented
-            ? Animation.spring(response: 0.34, dampingFraction: 0.82).delay(Double(index) * 0.035)
-            : Animation.easeIn(duration: 0.18).delay(Double(maxIndex - index) * retractStep)
-        content
-            .scaleEffect(x: hidden ? 0.96 : 1, y: hidden ? 0.88 : 1, anchor: .top)
-            .offset(y: hidden ? -18 - CGFloat(index) * 8 : 0)
-            .opacity(isPresented ? 1 : 0)
-            .animation(reduceMotion ? nil : animation, value: isPresented)
-    }
-}
-
-@MainActor
 public struct DashboardView: View {
     private static let contentWidth: CGFloat = 316
     private static let outerPadding: CGFloat = 8
@@ -81,7 +54,6 @@ public struct DashboardView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Namespace private var morphNS
     @State private var agentsExpanded = true
-    @ObservedObject private var presentation: ConsolePresentationModel
 
     @State private var mode: ConsoleMode = .agents
     @State private var copiedKey: String?
@@ -90,30 +62,8 @@ public struct DashboardView: View {
         appState: AppState,
         onHeightChange: (@MainActor (CGFloat) -> Void)? = nil
     ) {
-        let presentation = ConsolePresentationModel()
-        presentation.isPresented = true
-        self.init(appState: appState, presentation: presentation, onHeightChange: onHeightChange)
-    }
-
-    init(
-        appState: AppState,
-        presentation: ConsolePresentationModel,
-        onHeightChange: (@MainActor (CGFloat) -> Void)? = nil
-    ) {
         self.appState = appState
-        self.presentation = presentation
         self.onHeightChange = onHeightChange
-    }
-
-    private var firstRow: Int { appState.snapshot.lowQuotaWarning ? 1 : 0 }
-
-    private var bottomRow: Int {
-        if mode == .settings { return firstRow + 3 }
-        return firstRow + (agentsExpanded ? max(1, appState.displayedRingAgents.count) : 1)
-    }
-
-    private func reveal(_ index: Int) -> ConsoleReveal {
-        ConsoleReveal(isPresented: presentation.isPresented, index: index, maxIndex: bottomRow)
     }
 
     private var runningTestCurl: String {
@@ -122,24 +72,20 @@ public struct DashboardView: View {
     }
 
     public var body: some View {
-        AdaptiveGlassContainer(spacing: 8) {
-            VStack(spacing: 8) {
-                if appState.snapshot.lowQuotaWarning {
-                    lowQuotaCapsule
-                        .modifier(reveal(0))
-                        .transition(.opacity.combined(with: .move(edge: .top)))
-                }
-
-                switch mode {
-                case .agents:
-                    agentsStack
-                case .settings:
-                    settingsStack
-                }
-
-                bottomBar
-                    .modifier(reveal(bottomRow))
+        VStack(spacing: 8) {
+            if appState.snapshot.lowQuotaWarning {
+                lowQuotaCapsule
+                    .transition(.opacity.combined(with: .move(edge: .top)))
             }
+
+            switch mode {
+            case .agents:
+                agentsStack
+            case .settings:
+                settingsStack
+            }
+
+            bottomBar
         }
         .frame(width: Self.contentWidth)
         .fixedSize(horizontal: false, vertical: true)
@@ -156,10 +102,6 @@ public struct DashboardView: View {
             }
         }
         .frame(maxHeight: .infinity, alignment: .top)
-        .onChange(of: presentation.presentationID) {
-            mode = .agents
-            agentsExpanded = true
-        }
     }
 
     private func setExpanded(_ expanded: Bool) {
@@ -232,7 +174,6 @@ public struct DashboardView: View {
                     Spacer(minLength: 0)
                 }
             }
-            .modifier(reveal(firstRow))
         } else if agentsExpanded {
             VStack(spacing: 8) {
                 agentCards(agents, expanded: true)
@@ -264,7 +205,6 @@ public struct DashboardView: View {
                     transaction.animation = transaction.animation?.delay(Double(order) * 0.035)
                 }
             }
-            .modifier(reveal(firstRow + (expanded ? index : 0)))
         }
     }
 
@@ -396,7 +336,6 @@ public struct DashboardView: View {
                 }
                 .toggleStyle(.switch)
             }
-            .modifier(reveal(firstRow))
 
             LiquidGlassCapsule(
                 cornerRadius: 28,
@@ -443,10 +382,8 @@ public struct DashboardView: View {
                     .buttonStyle(.plain)
                 }
             }
-            .modifier(reveal(firstRow + 1))
 
             hooksQuickCopyCapsule
-                .modifier(reveal(firstRow + 2))
         }
     }
 

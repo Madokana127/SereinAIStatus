@@ -8,7 +8,7 @@ private struct GlassFixture: View {
     let scheme: ColorScheme
 
     var body: some View {
-        AdaptiveGlassContainer(spacing: 8) {
+        Group {
             if expanded {
                 VStack(spacing: 8) { cards }
             } else {

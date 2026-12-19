@@ -679,19 +679,6 @@ public struct AgentBrandIcon: View {
 
 // MARK: - LiquidGlassCapsule
 
-struct AdaptiveGlassContainer<Content: View>: View {
-    let spacing: CGFloat
-    @ViewBuilder let content: Content
-
-    var body: some View {
-        if #available(macOS 26.0, *) {
-            GlassEffectContainer(spacing: spacing) { content }
-        } else {
-            content
-        }
-    }
-}
-
 @MainActor
 public struct LiquidGlassCapsule<Content: View>: View {
     @Environment(\.colorScheme) private var colorScheme
