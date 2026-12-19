@@ -90,9 +90,30 @@ install -m 755 Plugins/serein-ai-status/scripts/report_status.py ~/.config/serei
 ```
 
 - **Antigravity**: copy the submodule to `~/.gemini/config/plugins/serein-ai-status`; its `hooks.json` runs the bundled script automatically.
-- **Codex**: merge the Codex snippet into `~/.codex/hooks.json`.
+- **Codex**: merge the Codex snippet into `~/.codex/hooks.json`, then approve the hooks once (see below).
 - **Claude Code**: merge the Claude Code snippet into `~/.claude/settings.json`.
 - **DeepSeek (`dsh`)**: register the same command with `--agent deepseekHarness` in your `dsh` hook config.
+
+### Codex hook trust
+
+Codex CLI `0.177+` ships `hooks` as `stable` and has removed `plugin_hooks`, so
+SereinAIStatus hooks are registered in `~/.codex/hooks.json` (not packaged as a
+Codex plugin). Newly added hooks require a **one-time trust approval**: run
+interactive `codex` once and accept the hook trust prompt, after which Codex
+writes `trusted_hash` into `~/.codex/config.toml` under `[hooks.state]`. From
+then on both interactive `codex` and non-interactive `codex exec` run the hooks
+automatically with no extra flags. For automated `codex exec` runs before
+interactive trust, pass `--dangerously-bypass-hook-trust` explicitly.
+
+### Antigravity waiting-approval watcher
+
+Antigravity's native hooks include no separate `PermissionRequest` event, so
+`Plugins/serein-ai-status/scripts/report_status.py` spawns a lightweight,
+detached, read-only watcher during `PreToolUse`. It polls the active
+conversation's SQLite database (`steps.status == 9`) every `0.25 s` and is
+cancelled immediately on `PostToolUse` / `Stop`, reporting `waitingApproval`
+over HTTP. The macOS `SereinAIStatus` app therefore remains a 100% pure Hook
+receiver.
 
 The app's Settings view can copy the exact Claude Code and Codex snippets, plus
 test `curl` commands. For any other agent, invoke the script with

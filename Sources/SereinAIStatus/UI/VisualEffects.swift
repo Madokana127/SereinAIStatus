@@ -975,10 +975,11 @@ public enum MenuBarRingRenderer {
     }
 
     nonisolated private static func drawSFSymbol(_ name: String, in rect: CGRect, color: NSColor, context: CGContext) {
-        guard let image = NSImage(systemSymbolName: name, accessibilityDescription: nil) else { return }
+        guard let image = NSImage(systemSymbolName: name, accessibilityDescription: nil)?
+            .withSymbolConfiguration(.init(paletteColors: [color.withAlphaComponent(1)])) else { return }
         context.saveGState()
-        color.set()
-        image.draw(in: rect, from: .zero, operation: .sourceOver, fraction: 1)
+        image.draw(in: rect, from: .zero, operation: .sourceOver, fraction: color.alphaComponent,
+                   respectFlipped: true, hints: nil)
         context.restoreGState()
     }
 }

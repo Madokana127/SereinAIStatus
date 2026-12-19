@@ -66,7 +66,7 @@ public final class MenuBarController: NSObject {
     private let appState: AppState
     private let statusItem: NSStatusItem
     private let panel: ConsolePanel
-    private var hostingView: ConsoleHostingView?
+    private let presentation = ConsolePresentationModel()
 
     private var cancellables = Set<AnyCancellable>()
     private var globalMouseMonitor: Any?
@@ -76,7 +76,7 @@ public final class MenuBarController: NSObject {
     private var ringAnimationTimer: Timer?
 
     private var isConfigured = false
-    private var presentationID = 0
+    private var transitionGeneration = 0
     private var isConsoleVisible = false
     private var contentHeight: CGFloat = 0
     private var currentFrame: NSRect = .zero
@@ -125,7 +125,7 @@ public final class MenuBarController: NSObject {
         panel.isExcludedFromWindowsMenu = true
         panel.appearance = nil
 
-        let root = DashboardView(appState: appState, presentationID: nil) { [weak self] height in
+        let root = DashboardView(appState: appState, presentation: presentation) { [weak self] height in
             self?.handleContentHeight(height)
         }
         let view = ConsoleHostingView(rootView: root)
@@ -138,7 +138,6 @@ public final class MenuBarController: NSObject {
         view.shadow = nil
         view.layer?.shadowOpacity = 0
         panel.contentView = view
-        hostingView = view
     }
 
     private func configureStatusItem() {
@@ -251,21 +250,26 @@ public final class MenuBarController: NSObject {
             screen: screen
         ) else { return }
 
-        presentationID += 1
-        hostingView?.rootView.presentationID = presentationID
-        panel.alphaValue = 0
-        panel.setFrame(target, display: false)
+        transitionGeneration += 1
+        let generation = transitionGeneration
+        presentation.isPresented = false
+        presentation.presentationID += 1
+        isConsoleVisible = true
+        currentFrame = target
+        panel.alphaValue = 1
+        panel.setFrame(target, display: true)
         panel.orderFrontRegardless()
         NSApp.activate(ignoringOtherApps: true)
         panel.makeKey()
 
-        isConsoleVisible = true
-        currentFrame = target
-
-        NSAnimationContext.runAnimationGroup { context in
-            context.duration = 0.16
-            context.timingFunction = CAMediaTimingFunction(name: .easeOut)
-            panel.animator().alphaValue = 1
+        if NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+            presentation.isPresented = true
+        } else {
+            panel.displayIfNeeded()
+            DispatchQueue.main.async { [weak self] in
+                guard let self, self.transitionGeneration == generation, self.isConsoleVisible else { return }
+                self.presentation.isPresented = true
+            }
         }
 
         installMonitors()
@@ -275,19 +279,19 @@ public final class MenuBarController: NSObject {
     public func closePopover() {
         removeMonitors()
         guard isConsoleVisible else { return }
+        transitionGeneration += 1
+        let generation = transitionGeneration
         isConsoleVisible = false
+        presentation.isPresented = false
 
-        NSAnimationContext.runAnimationGroup({ context in
-            context.duration = 0.14
-            context.timingFunction = CAMediaTimingFunction(name: .easeIn)
-            panel.animator().alphaValue = 0
-        }, completionHandler: { [weak self] in
-            Task { @MainActor [weak self] in
-                guard let self, !self.isConsoleVisible else { return }
-                self.panel.orderOut(nil)
-                self.hostingView?.rootView.presentationID = nil
-            }
-        })
+        if NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+            panel.orderOut(nil)
+            return
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.24) { [weak self] in
+            guard let self, self.transitionGeneration == generation, !self.isConsoleVisible else { return }
+            self.panel.orderOut(nil)
+        }
     }
 
     // MARK: Dynamic height & positioning
@@ -447,7 +451,6 @@ public final class MenuBarController: NSObject {
         cancellables.removeAll()
         panel.orderOut(nil)
         panel.contentView = nil
-        hostingView = nil
         NSStatusBar.system.removeStatusItem(statusItem)
     }
 }
