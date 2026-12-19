@@ -1,0 +1,3 @@
+[submodule "Plugins/serein-ai-status"]
+	path = Plugins/serein-ai-status
+	url = https://github.com/RainYangty/serein-ai-status-plugin.git

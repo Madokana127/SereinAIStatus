@@ -1,0 +1,33 @@
+# Swift Package Manager / Xcode
+.build/
+build/
+.swiftpm/
+DerivedData/
+*.xcodeproj
+*.xcworkspace
+xcuserdata/
+*.xcuserstate
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+*.egg-info/
+
+# Environment / editor / temp
+.env
+.env.*
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+*.orig
+*.rej
+*.log
