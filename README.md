@@ -1,3 +1,5 @@
+[English](README.md) | [简体中文](README.zh-CN.md)
+
 # SereinAIStatus
 
 A native Swift/SwiftUI macOS 14+ menu bar app that visualizes local AI coding agents in real time:
