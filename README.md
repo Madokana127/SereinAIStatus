@@ -166,6 +166,14 @@ In live mode only lightweight metadata is read: gateway reachability
 and quota data from `~/.config/magpie/quotas.json` for the low-quota warning banner.
 If the gateway is unavailable the total defaults to zero.
 
+## Built with Multi-Agent Collaboration
+
+This project was designed and built through a multi-agent workflow:
+
+- **Gemini Neon** — architecture design, task decomposition, debugging, and final review
+- **ChatGPT 6.3 (`gpt-6.3-astra`)** — Swift / SwiftUI & Python implementation and test engineering
+- **DeepSeek V4.1 Flash** — repository cleanup, bilingual documentation, and README authoring
+
 ## License & Third-Party Trademarks
 
 - **Source Code**: Licensed under the **GNU Affero General Public License v3.0 or later (`AGPL-3.0-or-later`)** — see [LICENSE](LICENSE).

@@ -158,6 +158,14 @@ Magpie 是可选且被动的 —— 无需在 SereinAIStatus 内做任何配置�
 以及来自 `~/.config/magpie/quotas.json` 的配额数据（用于低配额告警横幅）。
 若网关不可用，token 总数默认为零。
 
+## 多智能体协作分工
+
+本项目由多个 AI 模型协同设计与开发完成：
+
+- **Gemini Neon**：负责整体架构设计、任务拆解、问题排查与最终验收
+- **ChatGPT 6.3（`gpt-6.3-astra`）**：负责 Swift / SwiftUI 客户端、Python 插件核心实现与单元测试
+- **DeepSeek V4.1 Flash**：负责工作区整理、双语文档编写与 README 维护
+
 ## 开源协议与第三方图标版权声明
 
 - **项目源码**：采用 **GNU Affero General Public License v3.0 or later（`AGPL-3.0-or-later`）** 开源，详见 [LICENSE](LICENSE)。
