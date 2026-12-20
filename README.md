@@ -1,5 +1,7 @@
 [English](README.md) | [简体中文](README.zh-CN.md)
 
+<img src="docs/images/app-icon.png" width="92" alt="SereinAIStatus">
+
 # SereinAIStatus
 
 A native Swift/SwiftUI macOS 14+ menu bar app that visualizes local AI coding agents in real time:
@@ -19,6 +21,32 @@ no third-party dependencies — only Foundation, AppKit, SwiftUI, Network and Us
 
 ![SereinAIStatus Floating Liquid Glass Console](docs/images/console-preview.png)
 
+## Don't know how to set it up? Let your AI do it!
+
+Copy this prompt into an agent that can run commands on your Mac, such as Antigravity, Codex, Claude Code or DeepSeek.
+
+```text
+Install and launch SereinAIStatus on my Mac and configure my installed AI tools.
+
+1. Run git clone --recursive https://github.com/RainYangty/SereinAIStatus.git
+   or run git submodule update --init --recursive in an existing checkout.
+   From the repo root, run ./Scripts/build_app.sh --open to build and launch
+   SereinAIStatus.app. On Apple silicon you can also download
+   SereinAIStatus-macos-arm64.zip and SHA256SUMS.txt from GitHub Releases,
+   verify the checksum, unzip and launch. Still fetch the matching plugin submodule.
+2. Read Plugins/serein-ai-status/README.md. Create ~/.config/serein-ai-status/
+   and install Plugins/serein-ai-status/scripts/report_status.py as
+   ~/.config/serein-ai-status/report_status.py with mode 755.
+3. Back up files before editing. Merge the Antigravity plugin and hooks.json
+   into ~/.gemini/config/plugins/serein-ai-status/. Use the plugin examples
+   to merge Codex hooks into ~/.codex/hooks.json and Claude Code hooks into
+   ~/.claude/settings.json. Preserve existing hooks and settings, avoid duplicates
+   and ask me about conflicts.
+4. Remind me to run codex interactively once to review and trust the new hooks.
+5. Check http://127.0.0.1:47321/health for ok=true and service=SereinAIStatus.
+   Report the result, files changed and any steps I still need to take.
+```
+
 ## Clone
 
 The agent reporter lives in the `Plugins/serein-ai-status` submodule:
@@ -30,6 +58,8 @@ git submodule update --init --recursive
 ```
 
 ## Build & run
+
+GitHub Actions builds `SereinAIStatus-macos-arm64.zip` on every push to `main` and every `v*` tag. On Apple silicon, download a version from [Releases](https://github.com/RainYangty/SereinAIStatus/releases) or get the [latest main prerelease](https://github.com/RainYangty/SereinAIStatus/releases/tag/latest).
 
 Requirements: macOS 14+, Xcode command line tools (Swift 5.10+).
 

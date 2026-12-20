@@ -1,5 +1,7 @@
 [English](README.md) | [简体中文](README.zh-CN.md)
 
+<img src="docs/images/app-icon.png" width="92" alt="SereinAIStatus">
+
 # SereinAIStatus
 
 一款原生 Swift/SwiftUI 编写的 macOS 14+ 菜单栏应用，实时呈现本地 AI 编程代理的运行状态：
@@ -19,6 +21,30 @@ Foundation、AppKit、SwiftUI、Network 和 UserNotifications。
 
 ![SereinAIStatus 悬浮液态玻璃控制台](docs/images/console-preview.png)
 
+## 不知道怎么安装配置？直接交给 AI！
+
+把下面的提示词复制给能在这台 Mac 上运行命令的 Antigravity、Codex、Claude Code 或 DeepSeek 等助手。
+
+```text
+请在我的 Mac 上安装并启动 SereinAIStatus，配置我已安装的 AI 工具。
+
+1. 运行 git clone --recursive https://github.com/RainYangty/SereinAIStatus.git
+   进入仓库，运行 ./Scripts/build_app.sh --open 构建并启动 SereinAIStatus.app。
+   如果已有仓库，先运行 git submodule update --init --recursive。
+   Apple 芯片也可从该仓库的 Releases 下载 SereinAIStatus-macos-arm64.zip
+   和 SHA256SUMS.txt，校验后解压并启动。仍需获取对应版本的插件子模块。
+2. 阅读 Plugins/serein-ai-status/README.md，创建 ~/.config/serein-ai-status/，
+   将 Plugins/serein-ai-status/scripts/report_status.py 安装到
+   ~/.config/serein-ai-status/report_status.py，权限设为 755。
+3. 修改前先备份。将 Antigravity 插件及 hooks.json 合并到
+   ~/.gemini/config/plugins/serein-ai-status/，按插件示例把 Codex 和 Claude Code
+   的 Hook 分别合并到 ~/.codex/hooks.json 和 ~/.claude/settings.json。
+   保留现有设置和 Hook，避免重复注册，遇到冲突先询问我。
+4. 提醒我交互式运行一次 codex，检查并批准新 Hook 的信任请求。
+5. 访问 http://127.0.0.1:47321/health，确认 ok 为 true 且 service 为
+   SereinAIStatus。报告验证结果、改动文件和仍需我操作的步骤。
+```
+
 ## 克隆仓库
 
 代理上报器位于 `Plugins/serein-ai-status` 子模块中：
@@ -30,6 +56,8 @@ git submodule update --init --recursive
 ```
 
 ## 构建与运行
+
+每次推送到 `main` 或推送 `v*` 版本标签时，GitHub Actions 都会自动构建 `SereinAIStatus-macos-arm64.zip`。Apple 芯片用户可从 [Releases](https://github.com/RainYangty/SereinAIStatus/releases) 下载正式版或 [main 最新预发布版](https://github.com/RainYangty/SereinAIStatus/releases/tag/latest)。
 
 环境要求：macOS 14+，Xcode 命令行工具（Swift 5.10+）。
 

@@ -1,0 +1,80 @@
+name: Test, package and release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: macos-15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - run: swift test
+      - run: python3 -m unittest discover -s Plugins/serein-ai-status/tests -v
+      - run: ./Scripts/build_app.sh
+      - name: Verify and archive the app
+        run: |
+          codesign --verify --deep --strict build/SereinAIStatus.app
+          cmp Resources/AppIcon.icns build/SereinAIStatus.app/Contents/Resources/AppIcon.icns
+          ditto -c -k --sequesterRsrc --keepParent build/SereinAIStatus.app SereinAIStatus-macos-arm64.zip
+          shasum -a 256 SereinAIStatus-macos-arm64.zip > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SereinAIStatus-macos-arm64
+          path: |
+            SereinAIStatus-macos-arm64.zip
+            SHA256SUMS.txt
+
+  publish:
+    needs: package
+    if: github.event_name == 'push' && !github.event.deleted
+    runs-on: macos-15
+    concurrency: release-${{ github.ref }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: SereinAIStatus-macos-arm64
+      - name: Publish release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          shasum -a 256 -c SHA256SUMS.txt
+          assets=(SereinAIStatus-macos-arm64.zip SHA256SUMS.txt)
+          if [[ "$GITHUB_REF" == refs/heads/main ]]; then
+            head_sha=$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)
+            if [[ "$head_sha" != "$GITHUB_SHA" ]]; then
+              echo "Skipping superseded main build"
+              exit 0
+            fi
+            tag=latest
+            flags=(--title "Latest Build (main)" --prerelease --latest=false)
+            if gh api "repos/$GH_REPO/git/ref/tags/latest" --silent; then
+              gh api --method PATCH "repos/$GH_REPO/git/refs/tags/latest" -f sha="$GITHUB_SHA" -F force=true --silent
+            fi
+            if ! gh release view "$tag" >/dev/null 2>&1; then
+              gh release create "$tag" --target "$GITHUB_SHA" "${flags[@]}" --notes "Built from $GITHUB_SHA" "${assets[@]}"
+              exit 0
+            fi
+            gh release edit "$tag" "${flags[@]}" --notes "Built from $GITHUB_SHA"
+          else
+            tag="$GITHUB_REF_NAME"
+            if ! gh release view "$tag" >/dev/null 2>&1; then
+              gh release create "$tag" --verify-tag --generate-notes "${assets[@]}"
+              exit 0
+            fi
+            gh release edit "$tag" --prerelease=false --draft=false
+          fi
+          gh release upload "$tag" --clobber "${assets[@]}"

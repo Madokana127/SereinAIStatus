@@ -34,6 +34,9 @@ mkdir -p "$MACOS_DIR" "$RESOURCES_DIR"
 
 cp "$BIN_PATH" "${MACOS_DIR}/${APP_NAME}"
 chmod +x "${MACOS_DIR}/${APP_NAME}"
+if [[ -f "$ROOT/Resources/AppIcon.icns" ]]; then
+    cp "$ROOT/Resources/AppIcon.icns" "${RESOURCES_DIR}/AppIcon.icns"
+fi
 
 cat > "${CONTENTS_DIR}/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -44,6 +47,8 @@ cat > "${CONTENTS_DIR}/Info.plist" <<PLIST
     <string>en</string>
     <key>CFBundleExecutable</key>
     <string>${APP_NAME}</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon</string>
     <key>CFBundleIdentifier</key>
     <string>${BUNDLE_ID}</string>
     <key>CFBundleInfoDictionaryVersion</key>
@@ -81,9 +86,8 @@ mkdir -p "$BUILD_DIR"
 DEST="$BUILD_DIR/${APP_NAME}.app"
 rm -rf "$DEST"
 ditto --noextattr "$APP_DIR" "$DEST"
-# Strict validation above checks the pristine bundle. A synced destination
-# may reacquire FinderInfo even after a successful copy.
-codesign --verify --deep "$DEST"
+xattr -d com.apple.FinderInfo "$DEST" 2>/dev/null || true
+codesign --verify --deep --strict "$DEST"
 
 echo ""
 echo "✅ Built ${DEST}"
