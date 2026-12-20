@@ -724,32 +724,41 @@ public struct LiquidGlassCapsule<Content: View>: View {
             .frame(height: height)
             .contentShape(shape)
 
+        #if compiler(>=6.2)
         if #available(macOS 26.0, *) {
             let glass = tint.map { Glass.regular.tint($0.opacity(highlighted ? 0.14 : 0.10)) } ?? .regular
             label.glassEffect(interactive ? glass.interactive() : glass, in: shape)
         } else {
-            let light = colorScheme == .light
-            label
-                .background {
-                    VisualEffectBackground(material: light ? .popover : .hudWindow)
-                        .overlay(Color.white.opacity(light ? 0.14 : 0.06))
-                        .overlay((tint ?? (highlighted ? Color.white : .clear))
-                            .opacity(highlighted ? 0.14 : 0.10))
-                }
-                .clipShape(shape)
-                .overlay {
-                    shape.strokeBorder(
-                        LinearGradient(
-                            colors: light
-                                ? [.white.opacity(0.88), .black.opacity(0.10)]
-                                : [.white.opacity(0.36), .white.opacity(0.08)],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        ),
-                        lineWidth: 0.6
-                    )
-                }
+            fallbackSurface(label: label, in: shape)
         }
+        #else
+        fallbackSurface(label: label, in: shape)
+        #endif
+    }
+
+    @ViewBuilder
+    private func fallbackSurface<V: View, S: InsettableShape>(label: V, in shape: S) -> some View {
+        let light = colorScheme == .light
+        label
+            .background {
+                VisualEffectBackground(material: light ? .popover : .hudWindow)
+                    .overlay(Color.white.opacity(light ? 0.14 : 0.06))
+                    .overlay((tint ?? (highlighted ? Color.white : .clear))
+                        .opacity(highlighted ? 0.14 : 0.10))
+            }
+            .clipShape(shape)
+            .overlay {
+                shape.strokeBorder(
+                    LinearGradient(
+                        colors: light
+                            ? [.white.opacity(0.88), .black.opacity(0.10)]
+                            : [.white.opacity(0.36), .white.opacity(0.08)],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    ),
+                    lineWidth: 0.6
+                )
+            }
     }
 }
 
