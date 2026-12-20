@@ -1,6 +1,6 @@
 //
 //  VisualEffects.swift
-//  SereinAIStatus
+//  SereinBar
 //
 //  Stage 2B: Shared Liquid Glass visual primitives, status orb, mini equalizer
 //  and token formatting helpers used by the menu bar and dashboard.

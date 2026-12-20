@@ -1,6 +1,6 @@
 //
 //  ProcessProbe.swift
-//  SereinAIStatus
+//  SereinBar
 //
 //  Stage 2A: Detects locally running AI agent processes via `ps`.
 //

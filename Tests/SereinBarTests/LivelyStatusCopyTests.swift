@@ -1,5 +1,5 @@
 import XCTest
-@testable import SereinAIStatus
+@testable import SereinBar
 
 final class LivelyStatusCopyTests: XCTestCase {
     func testEveryStateHasStableNonemptyCopy() {

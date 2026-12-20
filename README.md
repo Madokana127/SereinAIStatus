@@ -1,14 +1,14 @@
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-<img src="docs/images/app-icon.png" width="92" alt="SereinAIStatus">
+<img src="docs/images/app-icon.png" width="92" alt="SereinBar">
 
-# SereinAIStatus
+# SereinBar
 
 A native Swift/SwiftUI macOS 14+ menu bar app that visualizes local AI coding agents in real time:
 a DuoBar-style **menu bar ring** plus a floating **Liquid Glass capsule console**.
 It supports Claude Code, Codex, Antigravity, OpenCode, VS Code, DeepSeek Harness, Rex and Magpie.
 
-SereinAIStatus is **pure Hook-driven**: agents report their own lifecycle events
+SereinBar is **pure Hook-driven**: agents report their own lifecycle events
 (`running`, `tool_calling`, `delegating`, `waitingApproval`, `idle`, `error`) to a
 loopback HTTP listener, and the app renders only agents that are currently active.
 Idle and offline agents are omitted; when nothing is running the console shows a
@@ -17,59 +17,59 @@ no third-party dependencies — only Foundation, AppKit, SwiftUI, Network and Us
 
 ## Preview
 
-![SereinAIStatus Menu Bar Ring States](docs/images/menubar-states.png)
+![SereinBar Menu Bar Ring States](docs/images/menubar-states.png)
 
-![SereinAIStatus Floating Liquid Glass Console](docs/images/console-preview.png)
+![SereinBar Floating Liquid Glass Console](docs/images/console-preview.png)
 
 ## Don't know how to set it up? Let your AI do it!
 
 Copy this prompt into an agent that can run commands on your Mac, such as Antigravity, Codex, Claude Code or DeepSeek.
 
 ```text
-Install and launch SereinAIStatus on my Mac and configure my installed AI tools.
+Install and launch SereinBar on my Mac and configure my installed AI tools.
 
-1. Run git clone --recursive https://github.com/RainYangty/SereinAIStatus.git
+1. Run git clone --recursive https://github.com/RainYangty/SereinBar.git
    or run git submodule update --init --recursive in an existing checkout.
    From the repo root, run ./Scripts/build_app.sh --open to build and launch
-   SereinAIStatus.app. On Apple silicon you can also download
-   SereinAIStatus-macos-arm64.zip and SHA256SUMS.txt from GitHub Releases,
+   SereinBar.app. On Apple silicon you can also download
+   SereinBar-macos-arm64.zip and SHA256SUMS.txt from GitHub Releases,
    verify the checksum, unzip and launch. Still fetch the matching plugin submodule.
-2. Read Plugins/serein-ai-status/README.md. Create ~/.config/serein-ai-status/
-   and install Plugins/serein-ai-status/scripts/report_status.py as
-   ~/.config/serein-ai-status/report_status.py with mode 755.
+2. Read Plugins/serein-bar/README.md. Create ~/.config/serein-bar/
+   and install Plugins/serein-bar/scripts/report_status.py as
+   ~/.config/serein-bar/report_status.py with mode 755.
 3. Back up files before editing. Merge the Antigravity plugin and hooks.json
-   into ~/.gemini/config/plugins/serein-ai-status/. Use the plugin examples
+   into ~/.gemini/config/plugins/serein-bar/. Use the plugin examples
    to merge Codex hooks into ~/.codex/hooks.json and Claude Code hooks into
    ~/.claude/settings.json. Preserve existing hooks and settings, avoid duplicates
    and ask me about conflicts.
 4. Remind me to run codex interactively once to review and trust the new hooks.
-5. Check http://127.0.0.1:47321/health for ok=true and service=SereinAIStatus.
+5. Check http://127.0.0.1:47321/health for ok=true and service=SereinBar.
    Report the result, files changed and any steps I still need to take.
 ```
 
 ## Clone
 
-The agent reporter lives in the `Plugins/serein-ai-status` submodule:
+The agent reporter lives in the `Plugins/serein-bar` submodule:
 
 ```bash
-git clone --recursive https://github.com/RainYangty/SereinAIStatus.git
+git clone --recursive https://github.com/RainYangty/SereinBar.git
 # or, in an existing checkout:
 git submodule update --init --recursive
 ```
 
 ## Build & run
 
-GitHub Actions builds `SereinAIStatus-macos-arm64.zip` on every push to `main` and every `v*` tag. On Apple silicon, download a version from [Releases](https://github.com/RainYangty/SereinAIStatus/releases) or get the [latest main prerelease](https://github.com/RainYangty/SereinAIStatus/releases/tag/latest).
+GitHub Actions builds `SereinBar-macos-arm64.zip` on every push to `main` and every `v*` tag. On Apple silicon, download a version from [Releases](https://github.com/RainYangty/SereinBar/releases) or get the [latest main prerelease](https://github.com/RainYangty/SereinBar/releases/tag/latest).
 
 Requirements: macOS 14+, Xcode command line tools (Swift 5.10+).
 
 ```bash
-./Scripts/build_app.sh --open   # release build + ad-hoc signed build/SereinAIStatus.app
+./Scripts/build_app.sh --open   # release build + ad-hoc signed build/SereinBar.app
 swift test                      # unit tests
 ```
 
-`build_app.sh` runs `swift build -c release`, assembles `build/SereinAIStatus.app`
-(`LSUIElement = true`, bundle id `com.serein.ai-status`), ad-hoc signs it and
+`build_app.sh` runs `swift build -c release`, assembles `build/SereinBar.app`
+(`LSUIElement = true`, bundle id `com.serein.bar`), ad-hoc signs it and
 optionally opens it. The app lives only in the menu bar; quit it from the
 right-click status item menu.
 
@@ -77,17 +77,17 @@ For development:
 
 ```bash
 swift build
-swift run SereinAIStatus        # no .app bundle, notifications disabled
+swift run SereinBar        # no .app bundle, notifications disabled
 swift test
 ```
 
 ## How it works
 
 ```
-Sources/SereinAIStatus/
+Sources/SereinBar/
 ├── App/
 │   ├── AppState.swift          @MainActor ObservableObject: refresh loop, hook wiring, merge, notifications
-│   └── SereinAIStatusApp.swift @main NSApplication (.accessory) + AppDelegate
+│   └── SereinBarApp.swift @main NSApplication (.accessory) + AppDelegate
 ├── Models/
 │   ├── AgentModels.swift       AgentKind, AgentRunState, AgentStatusItem, HookEventPayload, DashboardSnapshot, quotas
 │   ├── ActiveSlotAllocator.swift, CompletionFlashTracker.swift, LivelyStatusCopy.swift
@@ -103,9 +103,9 @@ Sources/SereinAIStatus/
     ├── MenuBarController.swift   NSStatusItem live ring, popover console, right-click menu
     ├── DashboardView.swift       agent console + settings/hooks views
     └── VisualEffects.swift       glass effects, brand icons, formatters
-Tests/SereinAIStatusTests/       unit tests for hooks, merger, installer, UI helpers
+Tests/SereinBarTests/       unit tests for hooks, merger, installer, UI helpers
 Scripts/build_app.sh             release build + ad-hoc signed .app bundle
-Plugins/serein-ai-status/        hook reporter submodule (Antigravity / Codex / Claude Code / dsh)
+Plugins/serein-bar/        hook reporter submodule (Antigravity / Codex / Claude Code / dsh)
 ```
 
 1. `HookServer` retains active hooks for 600 s, errors for 60 s and idle/completed events for 15 s. `Stop` replaces the active record immediately.
@@ -118,16 +118,16 @@ Plugins/serein-ai-status/        hook reporter submodule (Antigravity / Codex / 
 
 ## Install the hook reporter
 
-The reporter is the `Plugins/serein-ai-status` submodule — see
-[`Plugins/serein-ai-status/README.md`](Plugins/serein-ai-status/README.md) for
+The reporter is the `Plugins/serein-bar` submodule — see
+[`Plugins/serein-bar/README.md`](Plugins/serein-bar/README.md) for
 per-agent instructions. In short:
 
 ```sh
-mkdir -p ~/.config/serein-ai-status
-install -m 755 Plugins/serein-ai-status/scripts/report_status.py ~/.config/serein-ai-status/report_status.py
+mkdir -p ~/.config/serein-bar
+install -m 755 Plugins/serein-bar/scripts/report_status.py ~/.config/serein-bar/report_status.py
 ```
 
-- **Antigravity**: copy the submodule to `~/.gemini/config/plugins/serein-ai-status`; its `hooks.json` runs the bundled script automatically.
+- **Antigravity**: copy the submodule to `~/.gemini/config/plugins/serein-bar`; its `hooks.json` runs the bundled script automatically.
 - **Codex**: merge the Codex snippet into `~/.codex/hooks.json`, then approve the hooks once (see below).
 - **Claude Code**: merge the Claude Code snippet into `~/.claude/settings.json`.
 - **DeepSeek (`dsh`)**: register the same command with `--agent deepseekHarness` in your `dsh` hook config.
@@ -135,7 +135,7 @@ install -m 755 Plugins/serein-ai-status/scripts/report_status.py ~/.config/serei
 ### Codex hook trust
 
 Codex CLI `0.177+` ships `hooks` as `stable` and has removed `plugin_hooks`, so
-SereinAIStatus hooks are registered in `~/.codex/hooks.json` (not packaged as a
+SereinBar hooks are registered in `~/.codex/hooks.json` (not packaged as a
 Codex plugin). Newly added hooks require a **one-time trust approval**: run
 interactive `codex` once and accept the hook trust prompt, after which Codex
 writes `trusted_hash` into `~/.codex/config.toml` under `[hooks.state]`. From
@@ -146,11 +146,11 @@ interactive trust, pass `--dangerously-bypass-hook-trust` explicitly.
 ### Antigravity waiting-approval watcher
 
 Antigravity's native hooks include no separate `PermissionRequest` event, so
-`Plugins/serein-ai-status/scripts/report_status.py` spawns a lightweight,
+`Plugins/serein-bar/scripts/report_status.py` spawns a lightweight,
 detached, read-only watcher during `PreToolUse`. It polls the active
 conversation's SQLite database (`steps.status == 9`) every `0.25 s` and is
 cancelled immediately on `PostToolUse` / `Stop`, reporting `waitingApproval`
-over HTTP. The macOS `SereinAIStatus` app therefore remains a 100% pure Hook
+over HTTP. The macOS `SereinBar` app therefore remains a 100% pure Hook
 receiver.
 
 The app's Settings view can copy the exact Claude Code and Codex snippets, plus
@@ -163,7 +163,7 @@ The server listens on `127.0.0.1:47321` only.
 
 ```bash
 curl -s http://127.0.0.1:47321/health
-# {"ok":true,"service":"SereinAIStatus"}
+# {"ok":true,"service":"SereinBar"}
 
 curl -s -X POST http://127.0.0.1:47321/event \
   -H 'Content-Type: application/json' \
@@ -190,7 +190,7 @@ The child is reported as a subagent of the parent instead of taking its own slot
 
 ## Magpie status
 
-Magpie is optional and passive — no configuration is needed inside SereinAIStatus.
+Magpie is optional and passive — no configuration is needed inside SereinBar.
 In live mode only lightweight metadata is read: gateway reachability
 (`127.0.0.1:3425`), today's token total from `GET /v1/magpie/usage?period=today`,
 and quota data from `~/.config/magpie/quotas.json` for the low-quota warning banner.

@@ -1,6 +1,6 @@
 //
 //  DashboardView.swift
-//  SereinAIStatus
+//  SereinBar
 //
 //  Floating Liquid Glass capsule stack (DuoBar style): each agent, settings
 //  section and bottom action is its own frosted capsule,
@@ -67,7 +67,7 @@ public struct DashboardView: View {
     }
 
     private var runningTestCurl: String {
-        let payload = #"{"agent":"claudeCode","state":"running","toolName":"Bash","detail":"Running from SereinAIStatus"}"#
+        let payload = #"{"agent":"claudeCode","state":"running","toolName":"Bash","detail":"Running from SereinBar"}"#
         return "curl -s -X POST http://127.0.0.1:\(appState.hookPort)/event -H 'Content-Type: application/json' -d '\(payload)'"
     }
 

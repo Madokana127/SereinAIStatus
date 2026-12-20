@@ -1,5 +1,5 @@
 import XCTest
-@testable import SereinAIStatus
+@testable import SereinBar
 
 final class ConsoleReopenGuardTests: XCTestCase {
     func testExternalDismissalConsumesOnlyOneClick() {

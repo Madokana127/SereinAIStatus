@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
 #
-# build_app.sh — Builds SereinAIStatus and packages it as a menu bar .app bundle.
+# build_app.sh — Builds SereinBar and packages it as a menu bar .app bundle.
 #
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-APP_NAME="SereinAIStatus"
-BUNDLE_ID="com.serein.ai-status"
+APP_NAME="SereinBar"
+BUNDLE_ID="com.serein.bar"
 VERSION="0.1.0"
 BUILD_DIR="$ROOT/build"
 # File providers can restore FinderInfo in Documents while codesign is running.
-STAGING_DIR="$(mktemp -d "${TMPDIR:-/tmp}/SereinAIStatus.XXXXXXXX")"
+STAGING_DIR="$(mktemp -d "${TMPDIR:-/tmp}/SereinBar.XXXXXXXX")"
 trap 'rm -rf "$STAGING_DIR"' EXIT
 APP_DIR="$STAGING_DIR/${APP_NAME}.app"
 CONTENTS_DIR="$APP_DIR/Contents"
@@ -56,7 +56,7 @@ cat > "${CONTENTS_DIR}/Info.plist" <<PLIST
     <key>CFBundleName</key>
     <string>${APP_NAME}</string>
     <key>CFBundleDisplayName</key>
-    <string>Serein AI Status</string>
+    <string>SereinBar</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>

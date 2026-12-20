@@ -2,22 +2,22 @@
 import PackageDescription
 
 let package = Package(
-    name: "SereinAIStatus",
+    name: "SereinBar",
     platforms: [
         .macOS(.v14)
     ],
     products: [
-        .executable(name: "SereinAIStatus", targets: ["SereinAIStatus"])
+        .executable(name: "SereinBar", targets: ["SereinBar"])
     ],
     targets: [
         .executableTarget(
-            name: "SereinAIStatus",
-            path: "Sources/SereinAIStatus"
+            name: "SereinBar",
+            path: "Sources/SereinBar"
         ),
         .testTarget(
-            name: "SereinAIStatusTests",
-            dependencies: ["SereinAIStatus"],
-            path: "Tests/SereinAIStatusTests"
+            name: "SereinBarTests",
+            dependencies: ["SereinBar"],
+            path: "Tests/SereinBarTests"
         )
     ]
 )

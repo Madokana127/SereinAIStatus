@@ -1,6 +1,6 @@
 //
-//  SereinAIStatusApp.swift
-//  SereinAIStatus
+//  SereinBarApp.swift
+//  SereinBar
 //
 //  Stage 3: AppKit menu bar (accessory) entry point wiring AppState to the
 //  MenuBarController.
@@ -10,7 +10,7 @@ import AppKit
 import Foundation
 
 @main
-struct SereinAIStatusApp {
+struct SereinBarApp {
     @MainActor private static var retainedDelegate: AppDelegate?
 
     @MainActor

@@ -1,6 +1,6 @@
 //
 //  HookInstaller.swift
-//  SereinAIStatus
+//  SereinBar
 //
 //  Stage 2A: Generates copy-paste hook snippets for Claude Code and Codex.
 //  This type never mutates user configuration files; it only produces snippets.
@@ -18,7 +18,7 @@ public enum HookInstaller {
     public static func testCurlCommand(port: UInt16 = defaultPort) -> String {
         foregroundCurl(
             port: port,
-            payload: #"{"agent":"claudeCode","state":"waitingApproval","toolName":"Bash","detail":"Test event from SereinAIStatus"}"#
+            payload: #"{"agent":"claudeCode","state":"waitingApproval","toolName":"Bash","detail":"Test event from SereinBar"}"#
         )
     }
 
@@ -35,7 +35,7 @@ public enum HookInstaller {
         let events = ["SessionStart", "UserPromptSubmit", "PreToolUse", "PostToolUse", "Stop"] + extraEvents
         var hooks: [String: Any] = [:]
         for event in events {
-            let command = "SEREIN_HOOK_PORT=\(port) python3 ~/.config/serein-ai-status/report_status.py --agent \(agent) --event \(event)"
+            let command = "SEREIN_HOOK_PORT=\(port) python3 ~/.config/serein-bar/report_status.py --agent \(agent) --event \(event)"
             hooks[event] = [["hooks": [["type": "command", "command": command]]]]
         }
         return prettyJSON(["hooks": hooks])

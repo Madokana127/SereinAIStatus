@@ -1,6 +1,6 @@
 //
 //  AgentModels.swift
-//  SereinAIStatus
+//  SereinBar
 //
 //  Stage 1: Shared domain models and contracts.
 //

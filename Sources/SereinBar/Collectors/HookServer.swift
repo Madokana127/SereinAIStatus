@@ -1,6 +1,6 @@
 //
 //  HookServer.swift
-//  SereinAIStatus
+//  SereinBar
 //
 //  Stage 2A: Loopback-only HTTP listener for agent lifecycle hooks.
 //
@@ -17,7 +17,7 @@ public actor HookServer: HookServerProtocol {
     private var onEvent: (@Sendable () -> Void)?
 
     private nonisolated let queue = DispatchQueue(
-        label: "com.serein.SereinAIStatus.HookServer",
+        label: "com.serein.SereinBar.HookServer",
         qos: .userInitiated
     )
 
@@ -171,7 +171,7 @@ public actor HookServer: HookServerProtocol {
             return Self.httpResponse(
                 status: 200,
                 reason: "OK",
-                json: #"{"ok":true,"service":"SereinAIStatus"}"#
+                json: #"{"ok":true,"service":"SereinBar"}"#
             )
         case ("POST", "/event"):
             guard let payload = Self.decodePayload(request.body) else {

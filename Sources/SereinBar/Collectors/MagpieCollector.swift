@@ -1,6 +1,6 @@
 //
 //  MagpieCollector.swift
-//  SereinAIStatus
+//  SereinBar
 //
 //  Stage 2A: Collects quota, usage and configured-model data from Magpie.
 //

@@ -1,6 +1,6 @@
 //
 //  MenuBarController.swift
-//  SereinAIStatus
+//  SereinBar
 //
 //  DuoBar-style menu bar controller: compact status ring plus a fully
 //  transparent floating NSPanel hosting the Liquid Glass capsule stack.
@@ -23,7 +23,7 @@ enum MenuBarStatusText {
             let label = appState.snapshot.lowQuotaWarning ? "Low quota" : "Lowest quota"
             parts.append("\(label) · \(PercentFormatter.remaining(lowest)) remaining")
         }
-        return (["Serein AI Status"] + parts).joined(separator: "\n")
+        return (["SereinBar"] + parts).joined(separator: "\n")
     }
 }
 
@@ -457,7 +457,7 @@ public final class MenuBarController: NSObject {
 
         menu.addItem(.separator())
 
-        let quit = NSMenuItem(title: "Quit SereinAIStatus", action: #selector(menuQuit), keyEquivalent: "q")
+        let quit = NSMenuItem(title: "Quit SereinBar", action: #selector(menuQuit), keyEquivalent: "q")
         quit.target = self
         menu.addItem(quit)
 

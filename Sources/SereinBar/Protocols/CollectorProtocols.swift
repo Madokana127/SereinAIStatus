@@ -1,6 +1,6 @@
 //
 //  CollectorProtocols.swift
-//  SereinAIStatus
+//  SereinBar
 //
 //  Stage 1: Collector / probe / hook / merger contracts shared between stages.
 //

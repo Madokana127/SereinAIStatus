@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 import XCTest
-@testable import SereinAIStatus
+@testable import SereinBar
 
 final class AgentBrandIconTests: XCTestCase {
     @MainActor

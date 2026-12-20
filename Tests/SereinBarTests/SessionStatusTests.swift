@@ -1,5 +1,5 @@
 import XCTest
-@testable import SereinAIStatus
+@testable import SereinBar
 
 final class SessionStatusTests: XCTestCase {
     private let start = Date(timeIntervalSince1970: 1000)

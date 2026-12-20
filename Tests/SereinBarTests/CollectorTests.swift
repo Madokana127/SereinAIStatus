@@ -1,6 +1,6 @@
 //
 //  CollectorTests.swift
-//  SereinAIStatusTests
+//  SereinBarTests
 //
 //  Stage 2A unit tests for collectors, hook server, installer and merger.
 //
@@ -8,7 +8,7 @@
 import Darwin
 import SQLite3
 import XCTest
-@testable import SereinAIStatus
+@testable import SereinBar
 
 final class CollectorTests: XCTestCase {
 
@@ -26,7 +26,7 @@ final class CollectorTests: XCTestCase {
 
     private func makeTempDirectory() throws -> URL {
         let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("SereinAIStatusTests-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("SereinBarTests-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         temporaryDirectories.append(url)
         return url
@@ -911,7 +911,7 @@ final class CollectorTests: XCTestCase {
         XCTAssertEqual((healthResponse as? HTTPURLResponse)?.statusCode, 200)
         let healthJSON = try JSONSerialization.jsonObject(with: healthData) as? [String: Any]
         XCTAssertEqual(healthJSON?["ok"] as? Bool, true)
-        XCTAssertEqual(healthJSON?["service"] as? String, "SereinAIStatus")
+        XCTAssertEqual(healthJSON?["service"] as? String, "SereinBar")
 
         var request = URLRequest(url: URL(string: "http://127.0.0.1:\(port)/event")!)
         request.httpMethod = "POST"
@@ -1048,7 +1048,7 @@ final class CollectorTests: XCTestCase {
                 let groups = try XCTUnwrap(hooks[event] as? [[String: Any]])
                 let entries = try XCTUnwrap(groups.first?["hooks"] as? [[String: String]])
                 let command = try XCTUnwrap(entries.first?["command"])
-                XCTAssertTrue(command.contains("~/.config/serein-ai-status/report_status.py --agent \(agent) --event \(event)"))
+                XCTAssertTrue(command.contains("~/.config/serein-bar/report_status.py --agent \(agent) --event \(event)"))
                 XCTAssertTrue(command.contains("SEREIN_HOOK_PORT=\(agent == "codex" ? 50000 : 47321)"))
             }
         }

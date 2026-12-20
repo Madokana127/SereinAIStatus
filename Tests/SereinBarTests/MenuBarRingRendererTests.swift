@@ -1,6 +1,6 @@
 import AppKit
 import XCTest
-@testable import SereinAIStatus
+@testable import SereinBar
 
 final class MenuBarRingRendererTests: XCTestCase {
     @MainActor

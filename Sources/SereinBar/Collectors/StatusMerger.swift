@@ -1,6 +1,6 @@
 //
 //  StatusMerger.swift
-//  SereinAIStatus
+//  SereinBar
 //
 //  Stage 2A: Deterministic merge of Magpie, process probe and hook data.
 //

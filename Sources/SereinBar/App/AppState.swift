@@ -1,6 +1,6 @@
 //
 //  AppState.swift
-//  SereinAIStatus
+//  SereinBar
 //
 //  Stage 3: Application state container wired to the real collectors,
 //  with dependency-injection initializer kept for tests.
@@ -20,8 +20,8 @@ public final class AppState: ObservableObject {
     // MARK: Defaults keys
 
     private enum DefaultsKey {
-        static let notificationsEnabled = "SereinAIStatus.notificationsEnabled"
-        static let sectorColors = "SereinAIStatus.sectorColors"
+        static let notificationsEnabled = "SereinBar.notificationsEnabled"
+        static let sectorColors = "SereinBar.sectorColors"
     }
 
     // MARK: Published state
@@ -317,17 +317,17 @@ public final class AppState: ObservableObject {
             let content = UNMutableNotificationContent()
             switch agent.state {
             case .waitingApproval:
-                content.title = "\(agent.name) needs approval"
+                content.title = "SereinBar — \(agent.name) needs approval"
                 content.body = agent.detail ?? "Waiting for your approval to continue."
             case .error:
-                content.title = "\(agent.name) hit an error"
+                content.title = "SereinBar — \(agent.name) hit an error"
                 content.body = agent.detail ?? "The agent reported an error."
             default:
                 continue
             }
             content.sound = .default
 
-            let identifier = "serein.\(agent.id).\(agent.state.rawValue)"
+            let identifier = "SereinBar.\(agent.id).\(agent.state.rawValue)"
             let request = UNNotificationRequest(identifier: identifier, content: content, trigger: nil)
             center.add(request) { _ in }
         }

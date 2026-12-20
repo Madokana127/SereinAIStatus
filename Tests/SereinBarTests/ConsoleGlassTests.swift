@@ -1,6 +1,6 @@
 import SwiftUI
 import XCTest
-@testable import SereinAIStatus
+@testable import SereinBar
 
 private struct GlassFixture: View {
     @Namespace private var namespace
